@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem("color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+  </script>
+  <title>Calculator</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main class="app-shell">
+    <section class="calculator" aria-label="Calculator">
+      <header class="calc-header">
+        <h1 class="calc-title">Calculator</h1>
+        <div class="header-actions">
+          <button
+            type="button"
+            id="mode-toggle"
+            class="chip-btn"
+            aria-pressed="false"
+            title="Toggle scientific functions"
+          >
+            Sci
+          </button>
+          <button
+            type="button"
+            id="angle-toggle"
+            class="chip-btn"
+            aria-pressed="false"
+            hidden
+          >
+            DEG
+          </button>
+          <button
+            type="button"
+            id="history-toggle"
+            class="chip-btn"
+            aria-expanded="false"
+            aria-controls="history-panel"
+          >
+            History
+          </button>
+          <button
+            type="button"
+            id="theme-toggle"
+            class="icon-btn"
+            aria-label="Toggle color theme"
+          >
+            <span class="theme-icon theme-icon--sun" aria-hidden="true">☀️</span>
+            <span class="theme-icon theme-icon--moon" aria-hidden="true">🌙</span>
+            <span class="visually-hidden theme-label-dark">Switch to dark theme</span>
+            <span class="visually-hidden theme-label-light">Switch to light theme</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="display-panel">
+        <div class="display-top-row">
+          <div id="expression-display" class="expression" aria-label="Current expression"></div>
+          <button
+            type="button"
+            id="copy-btn"
+            class="copy-btn"
+            aria-label="Copy result to clipboard"
+          >
+            <span id="copy-label">Copy</span>
+          </button>
+        </div>
+        <output
+          id="result-display"
+          class="result"
+          aria-live="polite"
+          aria-atomic="true"
+        >0</output>
+      </div>
+
+      <div id="sci-keypad" class="sci-grid" hidden aria-label="Scientific functions">
+        <button type="button" class="key key--fn" data-action="fn" data-value="sin(">sin</button>
+        <button type="button" class="key key--fn" data-action="fn" data-value="cos(">cos</button>
+        <button type="button" class="key key--fn" data-action="fn" data-value="tan(">tan</button>
+        <button type="button" class="key key--fn" data-action="fn" data-value="log(">log</button>
+        <button type="button" class="key key--fn" data-action="fn" data-value="ln(">ln</button>
+
+        <button type="button" class="key key--fn" data-action="fn" data-value="sqrt(">√</button>
+        <button type="button" class="key key--fn" data-action="power" data-value="^2">x²</button>
+        <button type="button" class="key key--fn" data-action="op" data-value="^">xʸ</button>
+        <button type="button" class="key key--fn" data-action="const" data-value="π">π</button>
+        <button type="button" class="key key--fn" data-action="const" data-value="e">e</button>
+      </div>
+
+      <div class="keypad" role="group" aria-label="Calculator keypad">
+        <button type="button" class="key key--util" data-action="clear">AC</button>
+        <button type="button" class="key key--util" data-action="paren" aria-label="Parentheses">( )</button>
+        <button type="button" class="key key--util" data-action="percent" aria-label="Percent">%</button>
+        <button type="button" class="key key--op" data-action="op" data-value="/" aria-label="Divide">÷</button>
+
+        <button type="button" class="key" data-action="digit" data-value="7">7</button>
+        <button type="button" class="key" data-action="digit" data-value="8">8</button>
+        <button type="button" class="key" data-action="digit" data-value="9">9</button>
+        <button type="button" class="key key--op" data-action="op" data-value="*" aria-label="Multiply">×</button>
+
+        <button type="button" class="key" data-action="digit" data-value="4">4</button>
+        <button type="button" class="key" data-action="digit" data-value="5">5</button>
+        <button type="button" class="key" data-action="digit" data-value="6">6</button>
+        <button type="button" class="key key--op" data-action="op" data-value="-" aria-label="Subtract">−</button>
+
+        <button type="button" class="key" data-action="digit" data-value="1">1</button>
+        <button type="button" class="key" data-action="digit" data-value="2">2</button>
+        <button type="button" class="key" data-action="digit" data-value="3">3</button>
+        <button type="button" class="key key--op" data-action="op" data-value="+" aria-label="Add">+</button>
+
+        <button type="button" class="key" data-action="digit" data-value="0">0</button>
+        <button type="button" class="key" data-action="decimal" aria-label="Decimal point">.</button>
+        <button type="button" class="key key--util" data-action="backspace" aria-label="Backspace">⌫</button>
+        <button type="button" class="key key--eq" data-action="equals" aria-label="Equals">=</button>
+      </div>
+    </section>
+
+    <aside id="history-panel" class="history-panel" aria-label="Calculation history" hidden>
+      <div class="history-header">
+        <h2 class="history-title">History</h2>
+        <button type="button" id="clear-history" class="chip-btn">Clear</button>
+      </div>
+      <ul id="history-list" class="history-list"></ul>
+      <p id="history-empty" class="history-empty">No calculations yet.</p>
+    </aside>
+  </main>
+  <footer class="app-footer">
+    <p class="footer-text">Made by Aarushi and Sanskar</p>
+  </footer>
+</body>
+</html>
